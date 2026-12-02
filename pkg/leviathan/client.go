@@ -145,10 +145,10 @@ func (c *Client) request(ctx context.Context, method, endpoint string, input io.
 		return HostResponse{}, fmt.Errorf("Leviathan X response exceeds %d bytes", maxResponseBytes)
 	}
 	response := Response{
-		QuotaRemaining: resp.Header.Get("X-Quota-Remaining"),
-		QuotaLimit:     resp.Header.Get("X-Quota-Limit"),
-		QuotaTier:      resp.Header.Get("X-Quota-Tier"),
-		RetryAfter:     resp.Header.Get("Retry-After"),
+		QuotaRemaining: redactKey(resp.Header.Get("X-Quota-Remaining"), c.apiKey),
+		QuotaLimit:     redactKey(resp.Header.Get("X-Quota-Limit"), c.apiKey),
+		QuotaTier:      redactKey(resp.Header.Get("X-Quota-Tier"), c.apiKey),
+		RetryAfter:     redactKey(resp.Header.Get("Retry-After"), c.apiKey),
 	}
 	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
 		var failure struct {

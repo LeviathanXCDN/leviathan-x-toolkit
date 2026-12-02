@@ -197,3 +197,23 @@ func TestResponseValidationAndSecretRedaction(t *testing.T) {
 		})
 	}
 }
+
+func TestQuotaHeadersDoNotExposeAPIKey(t *testing.T) {
+	const key = "lev_fixture_secret"
+	client, err := newClient(key, "https://api.example.test", handlerTransport(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Retry-After", key)
+		w.Header().Set("X-Quota-Tier", key)
+		w.WriteHeader(http.StatusTooManyRequests)
+		_, _ = w.Write([]byte(`{"detail":"retry"}`))
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	response, err := client.Get(t.Context(), "/health", nil)
+	if err == nil {
+		t.Fatal("expected rate-limit error")
+	}
+	if strings.Contains(err.Error(), key) || strings.Contains(response.RetryAfter, key) || strings.Contains(response.QuotaTier, key) {
+		t.Fatal("quota headers exposed the configured API key")
+	}
+}

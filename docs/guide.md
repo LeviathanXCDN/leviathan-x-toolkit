@@ -27,7 +27,7 @@ Cobra supplies the CLI. The Bubble Tea workspace and CLI share the operation cat
 
 ## Command reference
 
-`levx --help` is generated from the operation catalog and is the authoritative list for the installed build. Commands accept `--json` for the response body. Scoped commands require `--authorized`; the flag is a user assertion, not an authorization check. `search` and `recent` accept `--page`; `cves` accepts `--limit`, `--kev-only` and `--sort`. Use each command's help for exact input syntax. The independent `mcp-config` command prints a JSON configuration with a key placeholder; `version` prints build information.
+The [command reference](commands.md) lists the catalog; `levx --help` is generated from that catalog and is the authoritative list for the installed build. Commands accept `--json` for the response body. Scoped commands require `--authorized`; the flag is a user assertion, not an authorization check. `search` and `recent` accept `--page`; `cves` accepts `--limit`, `--kev-only` and `--sort`. Use each command's help for exact input syntax. The independent `mcp-config` command prints a JSON configuration with a key placeholder; `version` prints build information.
 
 ## Interactive workspace
 
