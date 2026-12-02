@@ -76,7 +76,7 @@ func TestKeyringFailureKeepsKeyForCurrentRun(t *testing.T) {
 func TestEnvironmentKeyTakesPrecedence(t *testing.T) {
 	t.Setenv("LEVIATHAN_API_KEY", "environment-key")
 	store := &fakeKeyring{values: map[string]string{
-		"FenrirLVX/leviathan": "saved-key",
+		keyringService + "/leviathan": "saved-key",
 	}}
 	manager := newManager(store)
 
@@ -101,5 +101,23 @@ func TestSaveRejectsEmptyOrUnknownCredentials(t *testing.T) {
 		if _, err := manager.save(test.provider, test.value); err == nil {
 			t.Errorf("Save(%q) accepted invalid input", test.provider)
 		}
+	}
+}
+
+func TestReadKeySavedBeforeToolkitRename(t *testing.T) {
+	t.Setenv("LEVIATHAN_API_KEY", "")
+	account := "/" + string(Leviathan)
+	store := &fakeKeyring{values: map[string]string{legacyKeyringService + account: "previous-key"}}
+	manager := newManager(store)
+
+	got, err := manager.get(Leviathan)
+	if got != "previous-key" || err != nil {
+		t.Fatalf("read previous key = (%q, %v)", got, err)
+	}
+
+	store.values[keyringService+account] = "toolkit-key"
+	got, err = manager.get(Leviathan)
+	if got != "toolkit-key" || err != nil {
+		t.Fatalf("read toolkit key = (%q, %v)", got, err)
 	}
 }

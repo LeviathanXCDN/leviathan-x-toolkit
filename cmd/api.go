@@ -101,7 +101,7 @@ func apiCommand(op leviathan.Operation) *cobra.Command {
 		command.Flags().StringVar(&sort, "sort", "", "Sort order, e.g. epss")
 	}
 	if op.Name == "search" {
-		command.Example = `  fenrir search 'asn:ASN15169 port:443' --authorized
+		command.Example = `  ` + commandName + ` search 'asn:ASN15169 port:443' --authorized
   Qualifiers: port:, country:, asn:, org:, product:, tag:, cve:, kev:true, has_vuln:true`
 	}
 	command.Flags().BoolVar(&rawJSON, "json", false, "Print the API response body as JSON")

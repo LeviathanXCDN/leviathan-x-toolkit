@@ -61,7 +61,7 @@ try {
         $goos = $parts[0]
         $goarch = $parts[1]
         $extension = if ($goos -eq "windows") { ".exe" } else { "" }
-        $name = "fenrir-$Version-$goos-$goarch"
+        $name = "levx-$Version-$goos-$goarch"
         $stage = Join-Path $staging $name
         New-Item -ItemType Directory -Path $stage -Force | Out-Null
 
@@ -69,7 +69,7 @@ try {
         $env:GOARCH = $goarch
         $env:CGO_ENABLED = "0"
         $ldflags = "-s -w -X github.com/LeviathanXCDN/leviathan-x-toolkit/cmd.Version=$Version -X github.com/LeviathanXCDN/leviathan-x-toolkit/cmd.Commit=$commit"
-        $binary = Join-Path $stage ("fenrir" + $extension)
+        $binary = Join-Path $stage ("levx" + $extension)
         & go build -trimpath -ldflags $ldflags -o $binary (Join-Path $root "main.go")
         if ($LASTEXITCODE -ne 0) {
             throw "Build failed for $target."

@@ -8,8 +8,13 @@ import (
 	"github.com/spf13/cobra"
 )
 
+const (
+	commandName = "levx"
+	productName = "Leviathan X Toolkit"
+)
+
 var rootCmd = &cobra.Command{
-	Use: "fenrir", Short: "Leviathan X exposure intelligence in your terminal",
+	Use: commandName, Short: productName,
 	SilenceErrors: true, SilenceUsage: true,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if !term.IsTerminal(os.Stdin.Fd()) || !term.IsTerminal(os.Stdout.Fd()) {

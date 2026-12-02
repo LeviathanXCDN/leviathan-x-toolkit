@@ -46,7 +46,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: go build -trimpath -o /tmp/fenrir .
+      - run: go build -trimpath -o /tmp/levx .
         env:
           CGO_ENABLED: 0
           GOOS: ${{ matrix.goos }}

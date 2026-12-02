@@ -16,7 +16,8 @@ const (
 	Wordfence Provider = "wordfence"
 	Leviathan Provider = "leviathan"
 
-	keyringService = "FenrirLVX"
+	keyringService       = "Leviathan X Toolkit"
+	legacyKeyringService = "FenrirLVX"
 )
 
 type keyringBackend interface {
@@ -76,6 +77,9 @@ func (m *manager) get(provider Provider) (string, error) {
 	}
 
 	value, err := m.backend.Get(keyringService, string(provider))
+	if errors.Is(err, keyring.ErrNotFound) {
+		value, err = m.backend.Get(legacyKeyringService, string(provider))
+	}
 	if errors.Is(err, keyring.ErrNotFound) {
 		return "", nil
 	}

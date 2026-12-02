@@ -69,7 +69,7 @@ func newWorkspace() *workspace {
 
 func runTUI() error {
 	model := newWorkspace()
-	if os.Getenv("FENRIR_NO_ANIMATION") == "" {
+	if os.Getenv("LEVX_NO_ANIMATION") == "" && os.Getenv("FENRIR_NO_ANIMATION") == "" {
 		model.screen = introScreen
 	}
 	_, err := tea.NewProgram(model).Run()

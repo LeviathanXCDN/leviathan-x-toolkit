@@ -42,7 +42,7 @@ func (m *workspace) View() tea.View {
 		return view
 	}
 	width := m.contentWidth()
-	header := titleStyle.Render("FENRIR") + mutedStyle.Render("  /  LEVIATHAN X")
+	header := titleStyle.Render(productName)
 	if m.quota != "" && lipgloss.Width(header)+lipgloss.Width(m.quota)+2 <= width {
 		header = lipgloss.JoinHorizontal(lipgloss.Top, lipgloss.NewStyle().Width(width-lipgloss.Width(m.quota)).Render(header), mutedStyle.Render(m.quota))
 	}

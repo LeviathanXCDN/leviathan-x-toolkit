@@ -14,9 +14,9 @@ var (
 func init() {
 	versionCmd := &cobra.Command{
 		Use:   "version",
-		Short: "Print Fenrir build information",
+		Short: "Print Leviathan X Toolkit build information",
 		Run: func(cmd *cobra.Command, args []string) {
-			fmt.Printf("fenrir %s (%s)\n", Version, Commit)
+			fmt.Fprintf(cmd.OutOrStdout(), "%s %s (%s)\n", commandName, Version, Commit)
 		},
 	}
 	rootCmd.AddCommand(versionCmd)

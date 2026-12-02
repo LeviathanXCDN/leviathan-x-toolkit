@@ -50,12 +50,12 @@ jobs:
               }
             }
             if ($archive.Name -match "-windows-" -and
-                -not (Test-Path (Join-Path $destination "fenrir.exe") -PathType Leaf)) {
-              throw "$($archive.Name) is missing fenrir.exe."
+                -not (Test-Path (Join-Path $destination "levx.exe") -PathType Leaf)) {
+              throw "$($archive.Name) is missing levx.exe."
             }
             if ($archive.Name -notmatch "-windows-" -and
-                -not (Test-Path (Join-Path $destination "fenrir") -PathType Leaf)) {
-              throw "$($archive.Name) is missing fenrir."
+                -not (Test-Path (Join-Path $destination "levx") -PathType Leaf)) {
+              throw "$($archive.Name) is missing levx."
             }
           }
       - name: Publish GitHub release
