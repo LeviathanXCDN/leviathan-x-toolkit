@@ -1,0 +1,11 @@
+dist/
+.env
+*.log
+*.tmp
+
+# Local credentials and editor state
+.vscode/settings.json
+
+# local credentials for regenerating vuln_db.json
+.secrets/
+storage/

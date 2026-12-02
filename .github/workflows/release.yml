@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./... -count=1
+      - run: go vet ./...
+      - run: go build ./...
+
+  publish:
+    needs: verify
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build platform archives
+        shell: pwsh
+        run: .\build.ps1 -Version $env:GITHUB_REF_NAME
+      - name: Verify contents of every archive
+        shell: pwsh
+        run: |
+          $releaseDir = Join-Path "dist" $env:GITHUB_REF_NAME
+          $archives = @(Get-ChildItem -Path $releaseDir -Filter "*.zip" -File)
+          if ($archives.Count -ne 8) {
+            throw "Expected 8 platform archives, found $($archives.Count)."
+          }
+          foreach ($archive in $archives) {
+            $destination = Join-Path $env:RUNNER_TEMP ([IO.Path]::GetFileNameWithoutExtension($archive.Name))
+            Expand-Archive -Path $archive.FullName -DestinationPath $destination -Force
+            foreach ($file in @("README.md", "LICENSE")) {
+              if (-not (Test-Path (Join-Path $destination $file) -PathType Leaf)) {
+                throw "$($archive.Name) is missing $file."
+              }
+            }
+            if ($archive.Name -match "-windows-" -and
+                -not (Test-Path (Join-Path $destination "fenrir.exe") -PathType Leaf)) {
+              throw "$($archive.Name) is missing fenrir.exe."
+            }
+            if ($archive.Name -notmatch "-windows-" -and
+                -not (Test-Path (Join-Path $destination "fenrir") -PathType Leaf)) {
+              throw "$($archive.Name) is missing fenrir."
+            }
+          }
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          $releaseDir = Join-Path "dist" $env:RELEASE_TAG
+          $assets = @(Get-ChildItem -Path $releaseDir -File | ForEach-Object { $_.FullName })
+          if ($assets.Count -ne 9) {
+            throw "Expected 8 archives and SHA256SUMS, found $($assets.Count) release assets."
+          }
+          gh release view $env:RELEASE_TAG --repo $env:REPOSITORY 2>$null
+          $releaseExists = $LASTEXITCODE -eq 0
+          if ($releaseExists) {
+            $ghArgs = @("release", "upload", $env:RELEASE_TAG) + $assets + @("--clobber", "--repo", $env:REPOSITORY)
+          } else {
+            $ghArgs = @("release", "create", $env:RELEASE_TAG) + $assets + @("--generate-notes", "--repo", $env:REPOSITORY)
+          }
+          gh @ghArgs
+          if ($LASTEXITCODE -ne 0) {
+            throw "GitHub release publishing failed."
+          }
