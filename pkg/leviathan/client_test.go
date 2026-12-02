@@ -171,3 +171,29 @@ func TestTechnologyRoutesDomainAndIPv6(t *testing.T) {
 		t.Fatalf("requests: %v", paths)
 	}
 }
+
+func TestResponseValidationAndSecretRedaction(t *testing.T) {
+	const key = "lev_synthetic_secret"
+	for _, tc := range []struct {
+		name, body, want string
+		status           int
+	}{
+		{"unauthorized", `{"detail":"rejected lev_synthetic_secret"}`, "[redacted]", http.StatusUnauthorized},
+		{"invalid JSON", `not-json`, "invalid JSON", http.StatusOK},
+		{"redirect", `{"detail":"redirect"}`, "HTTP 302", http.StatusFound},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			client, err := newClient(key, "https://api.example.test", handlerTransport(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(tc.status)
+				_, _ = w.Write([]byte(tc.body))
+			}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = client.Get(t.Context(), "/health", nil)
+			if err == nil || !strings.Contains(err.Error(), tc.want) || strings.Contains(err.Error(), key) {
+				t.Fatalf("unexpected error: %v", err)
+			}
+		})
+	}
+}
