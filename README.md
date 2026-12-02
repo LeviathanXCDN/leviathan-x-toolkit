@@ -1,5 +1,8 @@
 # Leviathan X Toolkit
 
+A little overview
+![Leviathan X Toolkit](assets/blum.gif)
+
 A terminal toolkit for checking what the internet can see about infrastructure you manage. Look up a host, see which services Leviathan X observed and when, then check the DNS or TLS details without opening another tab.
 
 Open the interactive workspace to browse, or run a single command and pipe the JSON into a script. Both use the same Leviathan X API and the same key.
