@@ -2,9 +2,22 @@
 
 This guide describes the toolkit source at the time of this change. For server capabilities and pricing, see the [API documentation](https://leviathanx.org/docs); server behavior can change independently of this client.
 
+## Contents
+
+- [Installation and quickstart](#installation-and-quickstart)
+- [Architecture](#architecture)
+- [Command reference](#command-reference)
+- [Interactive workspace](#interactive-workspace)
+- [Authentication and quotas](#authentication-and-quotas)
+- [MCP integration](#mcp-integration)
+- [Troubleshooting](#troubleshooting)
+- [Security model](#security-model)
+- [Contributing](#contributing)
+- [Release checklist](#release-checklist)
+
 ## Installation and quickstart
 
-Go 1.27 or newer is required by `go.mod`. From a checkout, run `go build -o levx .`, then `./levx` in a terminal. `./levx --help` lists commands and `./levx <command> --help` shows their arguments. On Windows use `levx.exe`. Without a terminal on stdin and stdout, the root command prints help instead of opening the workspace.
+Prebuilt platform archives are available on [GitHub Releases](https://github.com/LeviathanXCDN/leviathan-x-toolkit/releases); check whether a release is marked prerelease and compare the archive’s SHA-256 against its entry in `SHA256SUMS` before extracting. For a source build, Go 1.27 or newer is required by `go.mod`. From a checkout, run `go build -o levx .`, then `./levx` in a terminal. `./levx --help` lists commands and `./levx <command> --help` shows their arguments. On Windows use `levx.exe`. Without a terminal on stdin and stdout, the root command prints help instead of opening the workspace.
 
 Use operations only on systems you are authorized to assess. Some API operations perform live checks and some consume credits. For an unfiltered overview, `./levx summary --json` requests a JSON response. This makes a network request to the service; the examples do not provide an offline mode.
 

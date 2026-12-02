@@ -10,7 +10,9 @@ Open the interactive workspace to browse, or run a single command and pipe the J
 
 ## Get started
 
-Build from this checkout with Go 1.27 or later:
+Download a platform archive from [GitHub Releases](https://github.com/LeviathanXCDN/leviathan-x-toolkit/releases). The current `v1.0.0` release is marked as a **prerelease**. Compare the archive’s SHA-256 hash with the corresponding entry in `SHA256SUMS` before extracting it. The checksums are published alongside the archives and are not a separate signature.
+
+Alternatively, build from this checkout with Go 1.27 or later:
 
 ```sh
 go build -o levx .
