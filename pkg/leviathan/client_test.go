@@ -171,3 +171,49 @@ func TestTechnologyRoutesDomainAndIPv6(t *testing.T) {
 		t.Fatalf("requests: %v", paths)
 	}
 }
+
+func TestResponseValidationAndSecretRedaction(t *testing.T) {
+	const key = "lev_synthetic_secret"
+	for _, tc := range []struct {
+		name, body, want string
+		status           int
+	}{
+		{"unauthorized", `{"detail":"rejected lev_synthetic_secret"}`, "[redacted]", http.StatusUnauthorized},
+		{"invalid JSON", `not-json`, "invalid JSON", http.StatusOK},
+		{"redirect", `{"detail":"redirect"}`, "HTTP 302", http.StatusFound},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			client, err := newClient(key, "https://api.example.test", handlerTransport(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(tc.status)
+				_, _ = w.Write([]byte(tc.body))
+			}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = client.Get(t.Context(), "/health", nil)
+			if err == nil || !strings.Contains(err.Error(), tc.want) || strings.Contains(err.Error(), key) {
+				t.Fatalf("unexpected error: %v", err)
+			}
+		})
+	}
+}
+
+func TestQuotaHeadersDoNotExposeAPIKey(t *testing.T) {
+	const key = "lev_fixture_secret"
+	client, err := newClient(key, "https://api.example.test", handlerTransport(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Retry-After", key)
+		w.Header().Set("X-Quota-Tier", key)
+		w.WriteHeader(http.StatusTooManyRequests)
+		_, _ = w.Write([]byte(`{"detail":"retry"}`))
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	response, err := client.Get(t.Context(), "/health", nil)
+	if err == nil {
+		t.Fatal("expected rate-limit error")
+	}
+	if strings.Contains(err.Error(), key) || strings.Contains(response.RetryAfter, key) || strings.Contains(response.QuotaTier, key) {
+		t.Fatal("quota headers exposed the configured API key")
+	}
+}
